@@ -1,0 +1,5 @@
+jwt:
+  expiry: 15m
+
+refreshToken:
+  expiry: 7d

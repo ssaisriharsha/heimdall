@@ -1,0 +1,7 @@
+jwt:
+  expiry: 30s
+
+refreshToken:
+  expiry: 30m
+server:
+  port: 8081
