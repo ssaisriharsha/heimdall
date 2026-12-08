@@ -12,6 +12,7 @@ import lombok.experimental.FieldDefaults;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.jspecify.annotations.NonNull;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +30,8 @@ public class TokenManager {
     RefreshTokenGenerator refreshTokenGenerator;
     RefreshTokenRepository refreshTokenRepository;
     UserRepository userRepository;
+    StringRedisTemplate template;
+    String redisAuthKey = "heimdall:authentication:sid:";
 
 
     @Transactional
@@ -48,6 +51,8 @@ public class TokenManager {
         tokenStore.setUser(user);
         tokenStore.setAudience(RefreshTokenStore.Audience.valueOf(audience));
         refreshTokenRepository.save(tokenStore);
+        template.opsForValue().append(redisAuthKey+tokenStore.getSid().toString(),
+                String.valueOf(tokenStore.getVersion()));
         return tokenStore;
     }
 
@@ -55,6 +60,7 @@ public class TokenManager {
     public Map<String, String> revokeTokens(String jwt) {
         String sid = jwtService.extractClaims(jwt).get("sid", String.class);
         RefreshTokenStore tokenStore = refreshTokenRepository.findBySid(UUID.fromString(sid)).get();
+        template.opsForValue().getAndDelete(redisAuthKey+sid);
         tokenStore.setStatus(RefreshTokenStore.Status.ROTATED);
         Map<String, String> tokens = new HashMap<>();
         tokens.put("jwt", "");
@@ -85,6 +91,9 @@ public class TokenManager {
                 newRefreshToken,
                 tokenStore.getVersion()+1,
                 audience);
+        template.opsForValue().getAndDelete(redisAuthKey+tokenStore.getSid());
+        template.opsForValue().append(redisAuthKey+newTokenStore.getSid(),
+                String.valueOf(newTokenStore.getVersion()));
         return getTokensMap(username, newRefreshToken, newTokenStore, audience);
     }
 

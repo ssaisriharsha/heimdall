@@ -52,6 +52,7 @@ public class RefreshTokenStore {
 
     public enum Audience {
         FLASH,
-        BROOK
+        BROOK,
+        TEST
     }
 }

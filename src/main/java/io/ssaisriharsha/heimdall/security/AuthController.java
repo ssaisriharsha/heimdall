@@ -55,7 +55,7 @@ public class AuthController {
     }
 
     @GetMapping("/refresh")
-    public ResponseEntity<?> refresh(HttpServletRequest request, @RequestHeader("x-aud")String audience) {
+    public ResponseEntity<?> refresh(HttpServletRequest request, @RequestHeader("x-aud") String audience) {
         List<ResponseCookie> responseCookies = authService.getNewCookies(request.getCookies(), audience.toUpperCase());
         HttpHeaders headers = new HttpHeaders();
         responseCookies.forEach(cookie->

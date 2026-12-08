@@ -1,7 +1,20 @@
 jwt:
-  expiry: 30s
+  expiry: 5m
 
 refreshToken:
   expiry: 30m
 server:
   port: 8081
+spring:
+  data:
+    redis:
+      connect-timeout: 2s
+      timeout: 3s
+
+logging:
+  level:
+#    org.springframework.data.transaction: DEBUG
+    org.springframework.transaction: TRACE
+    org.springframework.transaction.interceptor: TRACE
+    org.springframework.orm.jpa.JpaTransactionManager: DEBUG
+    org.hibernate.resource.transaction: DEBUG

@@ -99,9 +99,9 @@ public class AuthService {
             Duration maxAge = k.equals("jwt")?jwtDuration:refreshTokenDuration;
             String path;
             if(k.equals("jwt")) {
-                path = "/" + audience;
+                path = "/" + audience.toLowerCase();
             }
-            else path = "/"+ audience + "/api/auth/refresh";
+            else path = "/"+ audience.toLowerCase() + "/api/auth/refresh";
             log.info("Setting cookie {} with value {}", k, v);
             ResponseCookie cookie = ResponseCookie.from(k)
                     .value(v)

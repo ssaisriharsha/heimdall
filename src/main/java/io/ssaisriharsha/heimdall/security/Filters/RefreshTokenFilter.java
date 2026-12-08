@@ -56,7 +56,8 @@ public class RefreshTokenFilter extends OncePerRequestFilter {
         }
         log.info("Searching for refresh token: {}", refreshToken);
         log.info("Corresponding hash: {}", DigestUtils.sha512Hex(refreshToken));
-        RefreshTokenStore tokenStore = refreshTokenRepository.findByToken(DigestUtils.sha256Hex(refreshToken)).orElse(null);
+        RefreshTokenStore tokenStore = refreshTokenRepository.findByTokenAndStatus(DigestUtils.sha256Hex(refreshToken),
+                RefreshTokenStore.Status.IN_USE).orElse(null);
         log.info("found!!");
         if(tokenStore==null||!isValidRefreshToken(tokenStore)) {
             resolver.resolveException(req, res, null, new BadCredentialsException("Invalid refresh token supplied!"));

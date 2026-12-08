@@ -2,7 +2,6 @@ package io.ssaisriharsha.heimdall.security;
 
 import io.ssaisriharsha.heimdall.security.Filters.JwtFilter;
 import io.ssaisriharsha.heimdall.security.Filters.RefreshTokenFilter;
-import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -29,7 +28,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
 
 @Configuration
-@EnableWebSecurity(debug = true)
+//@EnableWebSecurity(debug = true)
 @EnableMethodSecurity
 @RequiredArgsConstructor
 @EnableJpaAuditing
@@ -75,29 +74,29 @@ public class SecurityConfig {
                 .build();
     }
 
-    @Bean
-    @Order(3)
-    SecurityFilterChain privateSecurityFilterChain(HttpSecurity http) throws Exception {
-        http
-                .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .requestCache(RequestCacheConfigurer::disable)
-                .authorizeHttpRequests(req->
-                        req.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                                .anyRequest().authenticated())
-                .exceptionHandling(e->
-                        e.authenticationEntryPoint(authenticationEntryPoint)
-                                .accessDeniedHandler(
-                                        (req, res, ex)->
-                                                res.sendError(HttpServletResponse.SC_FORBIDDEN)
-                                )
-                );
-        return http.formLogin(AbstractHttpConfigurer::disable)
-                .httpBasic(AbstractHttpConfigurer::disable)
-                .csrf(AbstractHttpConfigurer::disable)
-                .cors(c->c.configurationSource(configureCors()))
-                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
-                .build();
-    }
+//    @Bean
+//    @Order(3)
+//    SecurityFilterChain privateSecurityFilterChain(HttpSecurity http) throws Exception {
+//        http
+//                .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+//                .requestCache(RequestCacheConfigurer::disable)
+//                .authorizeHttpRequests(req->
+//                        req.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+//                                .anyRequest().authenticated())
+//                .exceptionHandling(e->
+//                        e.authenticationEntryPoint(authenticationEntryPoint)
+//                                .accessDeniedHandler(
+//                                        (req, res, ex)->
+//                                                res.sendError(HttpServletResponse.SC_FORBIDDEN)
+//                                )
+//                );
+//        return http.formLogin(AbstractHttpConfigurer::disable)
+//                .httpBasic(AbstractHttpConfigurer::disable)
+//                .csrf(AbstractHttpConfigurer::disable)
+//                .cors(c->c.configurationSource(configureCors()))
+//                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+//                .build();
+//    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
