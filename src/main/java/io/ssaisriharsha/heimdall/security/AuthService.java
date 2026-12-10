@@ -27,7 +27,6 @@ public class AuthService {
     private final UserRepository repo;
     private final UserDetailsManager userDetailsManager;
     private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
     private final TokenManager tokenManager;
     private final Duration jwtDuration;
     private final Duration refreshTokenDuration;
@@ -35,7 +34,6 @@ public class AuthService {
     public AuthService(UserRepository repo,
                        UserDetailsManager userDetailsManager,
                        PasswordEncoder passwordEncoder,
-                       JwtService jwtService,
                        TokenManager tokenManager,
                        @Value("${jwt.expiry}")
                        Duration jwtDuration,
@@ -44,7 +42,6 @@ public class AuthService {
         this.repo = repo;
         this.userDetailsManager = userDetailsManager;
         this.passwordEncoder = passwordEncoder;
-        this.jwtService = jwtService;
         this.tokenManager = tokenManager;
         this.jwtDuration = jwtDuration;
         this.refreshTokenDuration = refreshTokenDuration;
@@ -73,24 +70,6 @@ public class AuthService {
         user.setName(signupDTO.getName());
         userDetails.setSsoUser(user);
         userDetailsManager.createUser(userDetails);
-    }
-
-    public boolean jwtExistsAndValid(Cookie[] cookies) {
-        if(cookies==null) return false;
-        String jwt = null;
-        for(Cookie cookie: cookies) {
-            if(cookie.getName().equals("jwt")) {
-                jwt = cookie.getValue();
-            }
-        }
-        if(jwt==null) return false;
-        try {
-            jwtService.validateJWT(jwt);
-        }
-        catch (Exception e) {
-            return false;
-        }
-        return true;
     }
 
     public List<ResponseCookie>createCookies(Map<String, String> tokens, String audience) {

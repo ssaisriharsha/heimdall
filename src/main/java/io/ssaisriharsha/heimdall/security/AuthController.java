@@ -25,16 +25,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody @Valid LoginDTO loginDTO,
-                                   HttpServletRequest request,
                                    @RequestHeader(name = "x-aud") String audience) {
-
-        boolean jwtExists = authService.jwtExistsAndValid(request.getCookies());
-
-        if(jwtExists) {
-            return ResponseEntity
-                    .status(HttpStatus.OK)
-                    .body("Already authenticated, Proceed!");
-        }
 
         List<ResponseCookie> cookies = authService.login(loginDTO, audience.toUpperCase());
         HttpHeaders headers = new HttpHeaders();
