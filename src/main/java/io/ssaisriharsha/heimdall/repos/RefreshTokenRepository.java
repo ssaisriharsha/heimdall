@@ -11,9 +11,10 @@ import java.util.UUID;
 
 @Repository
 public interface RefreshTokenRepository extends JpaRepository<RefreshTokenStore, Long> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<RefreshTokenStore> findByToken(String token);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<RefreshTokenStore> findBySid(UUID sid);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<RefreshTokenStore> findByTokenAndStatus(String token, RefreshTokenStore.Status status);
-    Optional<RefreshTokenStore> findBySidAndStatus(UUID sid, RefreshTokenStore.Status status);
 }

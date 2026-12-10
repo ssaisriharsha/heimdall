@@ -81,7 +81,4 @@ public class JwtService {
                 .getPayload();
     }
 
-    public String extractUsername(Claims claims) {
-        return claims.getSubject();
-    }
 }

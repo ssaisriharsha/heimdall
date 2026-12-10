@@ -93,7 +93,7 @@ public class AuthService {
         return true;
     }
 
-    public List<ResponseCookie> createCookies(Map<String, String> tokens, String audience) {
+    public List<ResponseCookie>createCookies(Map<String, String> tokens, String audience) {
         List<ResponseCookie> responseCookies = new ArrayList<>();
         tokens.forEach((k, v)->{
             Duration maxAge = k.equals("jwt")?jwtDuration:refreshTokenDuration;
