@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -17,4 +18,6 @@ public interface RefreshTokenRepository extends JpaRepository<RefreshTokenStore,
     Optional<RefreshTokenStore> findBySid(UUID sid);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<RefreshTokenStore> findByTokenAndStatus(String token, RefreshTokenStore.Status status);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<RefreshTokenStore> findBySidAndAudience(UUID uuid, RefreshTokenStore.Audience audience);
 }

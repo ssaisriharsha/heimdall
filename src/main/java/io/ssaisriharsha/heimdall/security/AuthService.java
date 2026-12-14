@@ -100,13 +100,7 @@ public class AuthService {
         return createCookies(tokens, audience);
     }
 
-    public List<ResponseCookie> logout(Cookie[] cookies, String audience) {
-        String jwt = null;
-        for(Cookie cookie: cookies) {
-            if(cookie.getName().equals("jwt")) {
-                jwt = cookie.getValue();
-            }
-        }
-        return createCookies(tokenManager.revokeTokens(jwt), audience);
+    public List<ResponseCookie> logout(String audience, String sid) {
+        return createCookies(tokenManager.revokeTokens(sid, audience), audience);
     }
 }

@@ -3,6 +3,7 @@ package io.ssaisriharsha.heimdall.security.tokenManagement;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import io.ssaisriharsha.heimdall.models.RefreshTokenStore;
 import io.ssaisriharsha.heimdall.repos.RefreshTokenRepository;
@@ -10,6 +11,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
+import java.security.KeyFactory;
+import java.security.PrivateKey;
+import java.security.spec.PKCS8EncodedKeySpec;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
@@ -18,21 +22,23 @@ import java.util.UUID;
 
 @Service
 public class JwtService {
-    private final SecretKey secretKey;
     private final String appName;
-    private final RefreshTokenRepository refreshTokenRepository;
     private final Duration jwtExpiry;
+    private final PrivateKey privateKey;
 
-    public JwtService(@Value("${spring.application.jwt-secret}") String jwtSecret,
-                      @Value("${spring.application.name}") String appName,
+    public JwtService(@Value("${spring.application.name}") String appName,
                       @Value("${jwt.expiry}") Duration jwtExpiry,
-                      RefreshTokenRepository refreshTokenStoreRepository) {
-        byte[] hexKey = HexFormat.of().parseHex(jwtSecret);
-        this.secretKey = Keys
-                .hmacShaKeyFor(hexKey);
+                      @Value("${jwt.private_key.alg}")
+                      String alg,
+                      @Value("${jwt.private_key.path}")
+                      String keyPath) throws Exception {
         this.appName = appName;
-        this.refreshTokenRepository = refreshTokenStoreRepository;
         this.jwtExpiry = jwtExpiry;
+
+        byte[] keyBytes = Decoders.BASE64.decode(KeyLoader.loadPrivateKey(keyPath));
+        PKCS8EncodedKeySpec spec = new PKCS8EncodedKeySpec(keyBytes);
+        KeyFactory factory = KeyFactory.getInstance(alg);
+        this.privateKey = factory.generatePrivate(spec);
     }
     public String issueJWT(String username, String sid, int ver, String audience) {
         Instant currentTime = Instant.now();
@@ -48,37 +54,8 @@ public class JwtService {
                 .audience()
                 .add(audience)
                 .and()
-                .signWith(secretKey, Jwts.SIG.HS256)
+                .signWith(privateKey, Jwts.SIG.RS256)
                 .compact();
         return jwt;
     }
-
-    public void validateJWT(String jwt) throws JwtException {
-        Claims payload = extractClaims(jwt);
-        Date expiry = payload.getExpiration();
-        Date notBefore = payload.getNotBefore();
-        Date currentTime = Date.from(Instant.now());
-        int ver = payload.get("ver", Integer.class);
-        String sid = payload.get("sid", String.class);
-
-        RefreshTokenStore tokenStore = refreshTokenRepository
-                .findBySid(UUID.fromString(sid)).orElseThrow(()->new JwtException("Invalid JWT"));
-
-        if(expiry.before(currentTime)||
-                currentTime.before(notBefore)||
-                tokenStore.getVersion()!=ver||
-                tokenStore.getStatus().equals(RefreshTokenStore.Status.ROTATED)) {
-            throw new JwtException("Invalid JWT");
-        }
-    }
-
-    public Claims extractClaims(String jwt) {
-        return Jwts.parser()
-                .verifyWith(secretKey)
-                .sig().clear().add(Jwts.SIG.HS256).and()
-                .build()
-                .parseSignedClaims(jwt)
-                .getPayload();
-    }
-
 }

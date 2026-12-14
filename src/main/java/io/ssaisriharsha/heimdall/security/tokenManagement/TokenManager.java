@@ -57,9 +57,9 @@ public class TokenManager {
     }
 
     @Transactional
-    public Map<String, String> revokeTokens(String jwt) {
-        String sid = jwtService.extractClaims(jwt).get("sid", String.class);
-        RefreshTokenStore tokenStore = refreshTokenRepository.findBySid(UUID.fromString(sid)).get();
+    public Map<String, String> revokeTokens(String sid, String audience) {
+        RefreshTokenStore tokenStore = refreshTokenRepository.findBySidAndAudience(UUID.fromString(sid),
+                RefreshTokenStore.Audience.valueOf(audience)).get();
         template.opsForValue().getAndDelete(redisAuthKey+sid);
         tokenStore.setStatus(RefreshTokenStore.Status.ROTATED);
         Map<String, String> tokens = new HashMap<>();

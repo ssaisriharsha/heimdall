@@ -1,5 +1,8 @@
 jwt:
   expiry: 5m
+  private_key:
+    alg: rsa
+    path: /home/harsha/Desktop/heimdall/src/main/resources/private_key.pem
 
 refreshToken:
   expiry: 30m

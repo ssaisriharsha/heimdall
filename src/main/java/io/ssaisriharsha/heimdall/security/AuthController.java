@@ -58,8 +58,9 @@ public class AuthController {
     }
 
     @GetMapping
-    public ResponseEntity<?> logout(HttpServletRequest request, @RequestHeader("x-aud") String audience) {
-        List<ResponseCookie> cookies = authService.logout(request.getCookies(), audience.toUpperCase());
+    public ResponseEntity<?> logout(@RequestHeader("x-aud") String audience,
+                                    @RequestHeader("sid") String sid) {
+        List<ResponseCookie> cookies = authService.logout(audience.toUpperCase(), sid);
         HttpHeaders headers = new HttpHeaders();
         cookies.forEach(cookie->
                 headers.add(HttpHeaders.SET_COOKIE, cookie.toString()));
