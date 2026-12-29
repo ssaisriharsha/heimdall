@@ -3,6 +3,7 @@ package io.ssaisriharsha.heimdall.security.Filters;
 import io.ssaisriharsha.heimdall.exceptions.RefreshTokenNotFoundException;
 import io.ssaisriharsha.heimdall.models.RefreshTokenStore;
 import io.ssaisriharsha.heimdall.repos.RefreshTokenRepository;
+import io.ssaisriharsha.heimdall.utils.RefreshTokenUtils;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
@@ -29,16 +30,15 @@ import java.time.Instant;
 @Slf4j
 public class RefreshTokenFilter extends OncePerRequestFilter {
     HandlerExceptionResolver resolver;
-    RefreshTokenRepository refreshTokenRepository;
     Duration refreshTokenValidity;
+    private final RefreshTokenUtils refreshTokenUtils;
 
     public RefreshTokenFilter(@Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolver,
-                              RefreshTokenRepository refreshTokenRepository,
                               @Value("${refreshToken.expiry}")
-                              Duration refreshTokenValidity) {
+                              Duration refreshTokenValidity, RefreshTokenUtils refreshTokenUtils) {
         this.resolver = resolver;
-        this.refreshTokenRepository = refreshTokenRepository;
         this.refreshTokenValidity = refreshTokenValidity;
+        this.refreshTokenUtils = refreshTokenUtils;
     }
     @Override
     protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain filterChain) throws ServletException, IOException {
@@ -56,9 +56,7 @@ public class RefreshTokenFilter extends OncePerRequestFilter {
         }
         log.info("Searching for refresh token: {}", refreshToken);
         log.info("Corresponding hash: {}", DigestUtils.sha512Hex(refreshToken));
-        RefreshTokenStore tokenStore = refreshTokenRepository.findByTokenAndStatus(DigestUtils.sha256Hex(refreshToken),
-                RefreshTokenStore.Status.IN_USE).orElse(null);
-        log.info("found!!");
+        RefreshTokenStore tokenStore = refreshTokenUtils.validate(refreshToken);
         if(tokenStore==null||!isValidRefreshToken(tokenStore)) {
             resolver.resolveException(req, res, null, new BadCredentialsException("Invalid refresh token supplied!"));
         }

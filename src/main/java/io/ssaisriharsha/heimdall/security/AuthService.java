@@ -80,7 +80,7 @@ public class AuthService {
             if(k.equals("jwt")) {
                 path = "/" + audience.toLowerCase();
             }
-            else path = "/"+ audience.toLowerCase() + "/api/auth/refresh";
+            else path = "/"+ audience.toLowerCase() + "/refresh";
             log.info("Setting cookie {} with value {}", k, v);
             ResponseCookie cookie = ResponseCookie.from(k)
                     .value(v)

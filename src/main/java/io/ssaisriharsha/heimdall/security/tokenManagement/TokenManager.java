@@ -60,7 +60,7 @@ public class TokenManager {
     public Map<String, String> revokeTokens(String sid, String audience) {
         RefreshTokenStore tokenStore = refreshTokenRepository.findBySidAndAudience(UUID.fromString(sid),
                 RefreshTokenStore.Audience.valueOf(audience)).get();
-        template.opsForValue().getAndDelete(redisAuthKey+sid);
+        template.opsForValue().getAndDelete(redisAuthKey+sid); //TODO: Dual write problem
         tokenStore.setStatus(RefreshTokenStore.Status.ROTATED);
         Map<String, String> tokens = new HashMap<>();
         tokens.put("jwt", "");

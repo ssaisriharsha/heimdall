@@ -19,5 +19,9 @@ logging:
 #    org.springframework.data.transaction: DEBUG
     org.springframework.transaction: TRACE
     org.springframework.transaction.interceptor: TRACE
-    org.springframework.orm.jpa.JpaTransactionManager: DEBUG
-    org.hibernate.resource.transaction: DEBUG
+    org.springframework.orm.jpa.JpaTransactionManager: TRACE
+    org.hibernate.resource.transaction: TRACE
+    io.ssaisriharsha.heimdall: TRACE
+    org.springframework.security: TRACE
+    org.springframework.web: TRACE
+    org.springframework.cloud: TRACE
